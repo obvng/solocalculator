@@ -28,7 +28,7 @@ const removedLegacyPaths = new Set([
 
 export function getLegacySeoDecision(pathname: string): LegacySeoDecision | null {
   const destination = legacyRedirects.get(pathname);
-  if (destination) return { type: "redirect", destination, statusCode: pathname.endsWith(".html") ? 308 : 301 };
+  if (destination) return { type: "redirect", destination, statusCode: pathname === "/index.html" || pathname === "/home.html" ? 308 : 301 };
   if (removedLegacyPaths.has(pathname)) return { type: "gone" };
   return null;
 }
