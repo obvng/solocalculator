@@ -22,7 +22,7 @@ describe("getLegacySeoDecision", () => {
     expect(getLegacySeoDecision("/percentage-calculator.html")).toEqual({
       type: "redirect",
       destination: "/percentage-calculator",
-      statusCode: 308,
+      statusCode: 301,
     });
   });
 
@@ -30,7 +30,7 @@ describe("getLegacySeoDecision", () => {
     expect(getLegacySeoDecision("/mortgage-calculator.html")).toEqual({
       type: "redirect",
       destination: "/loan-calculator",
-      statusCode: 308,
+      statusCode: 301,
     });
   });
 
