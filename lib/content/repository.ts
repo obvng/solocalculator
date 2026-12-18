@@ -41,14 +41,18 @@ export async function getPageSeo(pageKey: string, source?: ContentDataSource, op
       breadcrumbLabel: record.breadcrumbLabel?.trim() ? record.breadcrumbLabel : fallback.breadcrumbLabel,
       ...(pageKey === "calculators" ? { pageKey, pathname: "/calculators", slug: "calculators", canonical: "https://www.solocalculator.com/calculators" } : {}),
     };
-  } catch (error) { if (options.strict) throw error; return fallback; }
+  } catch (error) { if (options.strict || process.env.VERCEL_ENV === "production") throw error; return fallback; }
 }
 
 export async function getPublishedPostBySlug(slug: string): Promise<PostRecord | null> {
   try {
     const [row] = await getDb().select().from(postRevisions).where(and(eq(postRevisions.slug, slug), eq(postRevisions.isCurrent, true), lte(postRevisions.publishedAt, new Date()))).limit(1);
     return row ? mapPublishedPost(row) : null;
-  } catch { return null; }
+  } catch (error) {
+    // Let ISR keep the last successful render during database outages.
+    if (process.env.VERCEL_ENV === "production") throw error;
+    return null;
+  }
 }
 
 export async function listPublishedPosts(source?: Pick<ContentDataSource, "listPublishedPostRows">, now = new Date()): Promise<PostRecord[]> {
@@ -59,7 +63,11 @@ export async function listPublishedPosts(source?: Pick<ContentDataSource, "listP
       const published = row.publishedAt ?? row.published_at;
       return current === true && published != null && new Date(String(published)).getTime() <= now.getTime();
     }).map(mapPublishedPost);
-  } catch { return []; }
+  } catch (error) {
+    // Let ISR keep the last successful render during database outages.
+    if (process.env.VERCEL_ENV === "production") throw error;
+    return [];
+  }
 }
 
 export async function getPublicTaxonomy(kind: "category" | "tag", slug: string): Promise<TaxonomyRecord | null> {

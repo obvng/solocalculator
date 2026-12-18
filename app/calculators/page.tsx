@@ -8,7 +8,7 @@ import { PRODUCTION_ORIGIN, toNextMetadata } from "@/lib/seo/metadata";
 import { getPageSeo, getPublicSettings } from "@/lib/content/repository";
 import styles from "./page.module.css";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const [seo, settings] = await Promise.all([getPageSeo("calculators"), getPublicSettings()]);
   return toNextMetadata(seo, { siteName: settings?.siteName ?? "SoloCalculator", titleTemplate: "%s", defaultDescription: seo.description, defaultImageUrl: null }, "/calculators");
