@@ -53,6 +53,7 @@ export async function savePost(id: string, formData: FormData) {
       await createAdminRedirect({ sourcePath: `/blog/${current.slug}`, destination: `/blog/${slug}`, statusCode: 308, enabled: true });
     }
   }
+  if (current.slug !== slug) revalidatePath(`/blog/${current.slug}`);
   revalidatePath("/blog"); revalidatePath(`/blog/${slug}`); revalidatePath("/sitemap.xml"); revalidatePath("/feed.xml");
   redirect(`/admin/posts/${id}?saved=1`);
 }

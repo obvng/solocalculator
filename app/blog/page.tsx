@@ -5,7 +5,7 @@ import { listPublishedPosts } from "@/lib/content/repository";
 import styles from "./blog.module.css";
 import { DEFAULT_SOCIAL_IMAGE } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
