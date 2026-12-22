@@ -3,9 +3,9 @@ import { requireOwner } from "@/lib/auth/owner";
 import { mapMedia } from "@/lib/content/mappers";
 import { deleteMedia, type MediaReference } from "@/lib/content/media";
 import { getDb } from "@/lib/db/client";
-import { media, pageSeo, posts, siteSettings } from "@/lib/db/schema";
-import { putMediaBlob, removeMediaBlob } from "@/lib/media/blob";
-import { sanitizeImage } from "@/lib/media/image-security";
+import { media, pageSeo, posts, siteSettings } from "@/cloudflare/schema";
+
+import { sanitizeImage, putMediaBlob, removeMediaBlob } from "@/lib/media/worker";
 import { MediaServiceError, replaceSanitizedMedia, type MediaServiceDependencies } from "@/lib/media/media-service";
 import { MultipartBodyError, readBoundedMultipart } from "@/lib/security/bounded-multipart";
 import { assertTrustedOrigin, RequestSecurityError } from "@/lib/security/request-origin";
@@ -72,7 +72,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       const references: MediaReference[] = [];
       const [postRows, pageRows, settingRows] = await Promise.all([
         getDb().select({ id: posts.id, title: posts.title }).from(posts).where(or(eq(posts.featuredImageId, mediaId), eq(posts.socialImageId, mediaId))),
-        getDb().select({ id: pageSeo.id, pageKey: pageSeo.pageKey }).from(pageSeo).where(or(sql`${pageSeo.openGraph}::text like ${`%${mediaId}%`}`, sql`${pageSeo.xCard}::text like ${`%${mediaId}%`}`)),
+        getDb().select({ id: pageSeo.id, pageKey: pageSeo.pageKey }).from(pageSeo).where(or(sql`${pageSeo.openGraph} like ${`%${mediaId}%`}`, sql`${pageSeo.xCard} like ${`%${mediaId}%`}`)),
         getDb().select({ id: siteSettings.id }).from(siteSettings).where(eq(siteSettings.defaultSocialImageId, mediaId)),
       ]);
       postRows.forEach((post) => references.push({ type: "post", id: post.id, label: post.title }));

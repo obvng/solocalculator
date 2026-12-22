@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { categories, pageSeo, postCategories, postRevisions, postTags, redirects, siteSettings, tags } from "@/lib/db/schema";
+import { categories, pageSeo, postCategories, postRevisions, postTags, redirects, siteSettings, tags } from "@/cloudflare/schema";
 import { getDefaultPageSeo } from "@/lib/seo/defaults";
 import { tools } from "@/lib/tools/catalog";
 import { mapPageSeo, mapPublishedPost, mapRedirect, mapSiteSettings, mapTaxonomy, type DatabaseRow } from "./mappers";

@@ -1,5 +1,5 @@
 import { getDb } from "@/lib/db/client";
-import { securityEvents } from "@/lib/db/schema";
+import { securityEvents } from "@/cloudflare/schema";
 
 export const securityEventTypes = [
   "media_upload_rejected",

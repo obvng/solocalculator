@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const database = vi.hoisted(() => ({ insert: vi.fn(), transaction: vi.fn(), select: vi.fn() }));
+const database = vi.hoisted(() => ({ insert: vi.fn(), batch: vi.fn(), update: vi.fn(), select: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ getDb: () => database }));
 
 import { buildRevisionSnapshot, saveAdminPost, updatePageSeo, listAdminPages } from "./repository";
-import { posts, postRevisions } from "@/lib/db/schema";
+import { posts, postRevisions } from "@/cloudflare/schema";
 
 describe("calculator admin catalogue", () => {
   it("includes every current tool even before its first SEO save", async () => {
@@ -23,17 +23,19 @@ describe("withdrawing an article", () => {
     const setPost = vi.fn(() => ({ where: vi.fn(() => ({ returning: vi.fn(async () => [saved]) })) }));
     const setRevisions = vi.fn(() => ({ where: vi.fn(async () => undefined) }));
     const update = vi.fn((table) => ({ set: table === posts ? setPost : setRevisions }));
-    database.transaction.mockImplementation(async (work) => work({ update }));
+    database.update.mockImplementation(update);
+    database.batch.mockImplementation((queries) => Promise.all(queries));
     await expect(saveAdminPost("source", { status: "draft" })).resolves.toEqual(saved);
-    expect(database.transaction).toHaveBeenCalled();
+    expect(database.batch).toHaveBeenCalledTimes(1);
     expect(update).toHaveBeenCalledWith(postRevisions);
     expect(setRevisions).toHaveBeenCalledWith({ isCurrent: false });
   });
-  it("does not touch public revisions if the article does not exist", async () => {
+  it("returns null for a missing article in the batch", async () => {
     const update = vi.fn(() => ({ set: vi.fn(() => ({ where: vi.fn(() => ({ returning: vi.fn(async () => []) })) })) }));
-    database.transaction.mockImplementation(async (work) => work({ update }));
+    database.update.mockImplementation(update);
+    database.batch.mockImplementation((queries) => Promise.all(queries));
     await expect(saveAdminPost("missing", { status: "draft" })).resolves.toBeNull();
-    expect(update).toHaveBeenCalledTimes(1);
+    expect(database.batch).toHaveBeenCalledWith(expect.any(Array));
   });
 });
 

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { hashOwnerPassword } from "../lib/auth/password";
-import { getDb } from "../lib/db/client";
+import { getDb } from "../lib/db/postgres-client";
 import { owners } from "../lib/db/schema";
 
 const email = process.env.OWNER_EMAIL?.trim().toLowerCase();

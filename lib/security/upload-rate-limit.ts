@@ -34,7 +34,7 @@ function resultCount(result: unknown) {
 
 export async function consumeUploadAllowance(
   input: { ownerId: string; request: Request },
-  dependencies: { execute: ExecuteRateLimit } = { execute: (query) => getDb().execute(query) },
+  dependencies: { execute: ExecuteRateLimit } = { execute: (query) => getDb().all(query) },
 ) {
   const secret = process.env.UPLOAD_RATE_LIMIT_SECRET || process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) throw new UploadRateLimitError("unavailable", 503);
@@ -47,11 +47,11 @@ export async function consumeUploadAllowance(
   try {
     const result = await dependencies.execute(sql`
       insert into upload_rate_limits (key, window_started_at, count, updated_at)
-      values (${key}, now(), 1, now())
+      values (${key}, (unixepoch() * 1000), 1, (unixepoch() * 1000))
       on conflict (key) do update set
-        window_started_at = case when upload_rate_limits.window_started_at <= ${windowStartedAt} then now() else upload_rate_limits.window_started_at end,
-        count = case when upload_rate_limits.window_started_at <= ${windowStartedAt} then 1 else upload_rate_limits.count + 1 end,
-        updated_at = now()
+        window_started_at = case when upload_rate_limits.window_started_at <= ${windowStartedAt.getTime()} then (unixepoch() * 1000) else upload_rate_limits.window_started_at end,
+        count = case when upload_rate_limits.window_started_at <= ${windowStartedAt.getTime()} then 1 else upload_rate_limits.count + 1 end,
+        updated_at = (unixepoch() * 1000)
       returning count
     `);
     const count = resultCount(result);

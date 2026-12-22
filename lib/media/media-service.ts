@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { ImageSecurityError, type ImageSecurityCode, type SanitizedImage } from "./image-security";
+import { ImageSecurityError, type ImageSecurityCode, type SanitizedImage } from "./contracts";
 
 export interface NewMediaValues {
   storagePath: string;

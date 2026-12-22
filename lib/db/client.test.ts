@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { databaseConnectionOptions } from "./client";
+import { databaseConnectionOptions } from "./postgres-client";
 
 describe("database client", () => {
   it("fails over quickly when the database cannot be reached", () => {

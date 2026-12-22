@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db/client";
-import { owners, sessions } from "@/lib/db/schema";
+import { owners, sessions } from "@/cloudflare/schema";
 import type { OwnerIdentity } from "./owner";
 import { OWNER_COOKIE_NAME } from "./constants";
 

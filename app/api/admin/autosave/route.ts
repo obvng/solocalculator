@@ -5,7 +5,7 @@ import { sanitizeArticleHtml } from "@/lib/content/sanitize";
 import { postInputSchema } from "@/lib/content/validation";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { posts } from "@/lib/db/schema";
+import { posts } from "@/cloudflare/schema";
 
 export async function POST(request: Request) {
   try { assertTrustedOrigin(request); } catch (error) {

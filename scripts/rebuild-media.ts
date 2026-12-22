@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { eq } from "drizzle-orm";
-import { getDb } from "../lib/db/client";
+import { getDb } from "../lib/db/postgres-client";
 import { media } from "../lib/db/schema";
 import { putMediaBlob, removeMediaBlob } from "../lib/media/blob";
 import { ImageSecurityError, MEDIA_MAX_BYTES, sanitizeImage, type SanitizedImage } from "../lib/media/image-security";

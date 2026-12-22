@@ -1,5 +1,5 @@
 import type { ChangeFrequency, FaqItem, SchemaType, SocialMetadata } from "@/lib/content/types";
-import type { pageSeo } from "@/lib/db/schema";
+import type { pageSeo } from "@/cloudflare/schema";
 import type { SeoRecord } from "@/lib/content/types";
 import { sanitizeArticleHtml } from "@/lib/content/sanitize";
 type SupportingSection = { heading: string; html: string };

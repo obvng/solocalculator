@@ -1,6 +1,6 @@
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, exists, sql, asc, count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { categories, media, pageSeo, postRevisions, posts, redirectHistory, redirects, seoAuditResults, siteSettings, tags } from "@/lib/db/schema";
+import { categories, media, pageSeo, postRevisions, posts, redirectHistory, redirects, seoAuditResults, siteSettings, tags } from "@/cloudflare/schema";
 import { mapRedirect, mapSeo, mapSiteSettings } from "@/lib/content/mappers";
 import type { PostRecord, RedirectRecord, SiteSettings } from "@/lib/content/types";
 import { getPageSeo } from "@/lib/content/repository";
@@ -51,25 +51,33 @@ export async function getAdminPost(id: string): Promise<PostRecord | null> {
 
 export async function saveAdminPost(id: string, values: Partial<typeof posts.$inferInsert>) {
   if (values.status && values.status !== "published") {
-    return getDb().transaction(async (tx) => {
-      const [row] = await tx.update(posts).set({ ...values, updatedAt: new Date() }).where(eq(posts.id, id)).returning();
-      if (!row) return null;
-      await tx.update(postRevisions).set({ isCurrent: false }).where(eq(postRevisions.postId, id));
-      return row;
-    });
+    const db = getDb();
+    const [rows] = await db.batch([
+      db.update(posts).set({ ...values, updatedAt: new Date() }).where(eq(posts.id, id)).returning(),
+      db.update(postRevisions).set({ isCurrent: false }).where(eq(postRevisions.postId, id)),
+    ]);
+    return rows[0] ?? null;
   }
   const [row] = await getDb().update(posts).set({ ...values, updatedAt: new Date() }).where(eq(posts.id, id)).returning();
   return row ?? null;
 }
 
 export async function publishPost(id: string) {
-  return getDb().transaction(async (tx) => {
-    const [post] = await tx.select().from(posts).where(eq(posts.id, id)).for("update").limit(1);
-    if (!post || post.status !== "published") throw new Error("Publishable post not found.");
-    const [latest] = await tx.select({ revision: postRevisions.revision }).from(postRevisions).where(eq(postRevisions.postId, id)).orderBy(desc(postRevisions.revision)).limit(1);
-    await tx.update(postRevisions).set({ isCurrent: false }).where(and(eq(postRevisions.postId, id), eq(postRevisions.isCurrent, true)));
-    await tx.insert(postRevisions).values(buildRevisionSnapshot(post, (latest?.revision ?? 0) + 1));
-  });
+  const db = getDb();
+  // D1 batches are atomic. Read the snapshot and allocate the revision inside the batch.
+  const publishable = db.select({ id: posts.id }).from(posts)
+    .where(and(eq(posts.id, id), eq(posts.status, "published")));
+  const [, result] = await db.batch([
+    db.update(postRevisions).set({ isCurrent: false }).where(and(eq(postRevisions.postId, id), exists(publishable))),
+    db.insert(postRevisions).select(sql`
+      select ${crypto.randomUUID()}, id,
+        (select coalesce(max(revision), 0) + 1 from post_revisions where post_id = ${id}),
+        title, slug, excerpt, sanitized_html, author_display_name, featured_image_id,
+        social_image_id, seo, related_page_keys, related_post_ids, coalesce(published_at, ${Date.now()}), 1
+      from posts where id = ${id} and status = 'published'
+    `).returning({ id: postRevisions.id }),
+  ]);
+  if (!result.length) throw new Error("Publishable post not found.");
 }
 
 export async function listAdminPages() {

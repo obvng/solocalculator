@@ -1,20 +1,9 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
-import { databaseUrl } from "@/lib/config/runtime-secrets";
-
-let database: ReturnType<typeof drizzle> | null = null;
-
-export const databaseConnectionOptions = {
-  prepare: false,
-  max: 5,
-  connect_timeout: 5,
-} as const;
+import { drizzle } from "drizzle-orm/d1";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export function getDb() {
-  if (database) return database;
-  const connectionString = databaseUrl();
-  if (!connectionString) throw new Error("DATABASE_URL is not configured.");
-  const sql = postgres(connectionString, databaseConnectionOptions);
-  database = drizzle(sql);
-  return database;
+  const { env } = getCloudflareContext();
+  const { DB } = env as unknown as { DB: Parameters<typeof drizzle>[0] };
+  if (!DB) throw new Error("SoloCalculator D1 binding missing");
+  return drizzle(DB);
 }

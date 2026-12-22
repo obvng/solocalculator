@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { isAllowedOwner } from "@/lib/auth/owner";
-import { verifyOwnerPassword } from "@/lib/auth/password";
+import { verifyOwnerPassword } from "@/lib/auth/worker-password";
 import { createOwnerSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/client";
-import { owners } from "@/lib/db/schema";
+import { owners } from "@/cloudflare/schema";
 import { consumeLoginAllowance, LoginRateLimitError } from "@/lib/security/login-rate-limit";
 
 export async function login(formData: FormData) {

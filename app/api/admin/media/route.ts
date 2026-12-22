@@ -1,10 +1,10 @@
-import { desc, ilike, or } from "drizzle-orm";
+import { desc, like, or } from "drizzle-orm";
 import { requireOwner } from "@/lib/auth/owner";
 import { mapMedia } from "@/lib/content/mappers";
 import { getDb } from "@/lib/db/client";
-import { media } from "@/lib/db/schema";
-import { putMediaBlob, removeMediaBlob } from "@/lib/media/blob";
-import { sanitizeImage } from "@/lib/media/image-security";
+import { media } from "@/cloudflare/schema";
+
+import { sanitizeImage, putMediaBlob, removeMediaBlob } from "@/lib/media/worker";
 import { createSanitizedMedia, MediaServiceError, type MediaServiceDependencies } from "@/lib/media/media-service";
 import { MultipartBodyError, readBoundedMultipart } from "@/lib/security/bounded-multipart";
 import { assertTrustedOrigin, RequestSecurityError } from "@/lib/security/request-origin";
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   const query = getDb().select().from(media);
   const rows = q
-    ? await query.where(or(ilike(media.originalFilename, `%${q}%`), ilike(media.altText, `%${q}%`))).orderBy(desc(media.createdAt)).limit(100)
+    ? await query.where(or(like(media.originalFilename, `%${q}%`), like(media.altText, `%${q}%`))).orderBy(desc(media.createdAt)).limit(100)
     : await query.orderBy(desc(media.createdAt)).limit(100);
   return json(rows.map(mapMedia));
 }

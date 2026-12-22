@@ -11,3 +11,7 @@ playwright-report/
 *.tsbuildinfo
 .superpowers/
 .neon
+
+.solo-cloud/
+.wrangler/
+.open-next/

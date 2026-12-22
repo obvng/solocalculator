@@ -1,0 +1,8 @@
+{
+  "name":"solocalculator-images",
+  "account_id":"b30a8f36dd166a9e4636ce7b4ac32ba6",
+  "main":"images.js",
+  "compatibility_date":"2026-12-01",
+  "workers_dev":false,
+  "preview_urls":false
+}

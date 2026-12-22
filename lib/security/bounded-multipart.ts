@@ -1,4 +1,4 @@
-import { MEDIA_MAX_BYTES } from "@/lib/media/image-security";
+import { MEDIA_MAX_BYTES } from "@/lib/media/contracts";
 
 export const MAX_MULTIPART_BYTES = MEDIA_MAX_BYTES + 64 * 1024;
 

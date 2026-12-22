@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ allowance: vi.fn(), db: vi.fn(), verify: vi.fn(), session: vi.fn(), allowed: vi.fn() }));
 vi.mock("@/lib/security/login-rate-limit", async (original) => ({ ...await original<object>(), consumeLoginAllowance: mocks.allowance }));
 vi.mock("@/lib/auth/owner", () => ({ isAllowedOwner: mocks.allowed }));
-vi.mock("@/lib/auth/password", () => ({ verifyOwnerPassword: mocks.verify }));
+vi.mock("@/lib/auth/worker-password", () => ({ verifyOwnerPassword: mocks.verify }));
 vi.mock("@/lib/auth/session", () => ({ createOwnerSession: mocks.session }));
 vi.mock("@/lib/db/client", () => ({ getDb: mocks.db }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`redirect:${path}`); } }));

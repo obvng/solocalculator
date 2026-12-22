@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "solocalculator",
+  "account_id": "b30a8f36dd166a9e4636ce7b4ac32ba6",
+  "workers_dev": true,
+  "routes": [{"pattern":"solocalculator.com/*","zone_id":"5414d192fc3845348c2bd6395a7da2da"},{"pattern":"www.solocalculator.com/*","zone_id":"5414d192fc3845348c2bd6395a7da2da"}],
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "RASTER", "service": "solocalculator-images" }, { "binding": "WORKER_SELF_REFERENCE", "service": "solocalculator" }],
+  "d1_databases": [{ "binding": "DB", "database_id": "74a914d5-83be-4b97-8754-9d29f016ebae", "database_name": "solocalculator", "migrations_dir": "cloudflare/migrations" }]
+}
