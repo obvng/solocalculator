@@ -7,9 +7,11 @@ globalThis.soloVerify = (hash, password) => verifyArgon2id(argon, hash, password
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname === "solocalculator.com") {
+    if (url.hostname === "solocalculator.com" ||
+        (url.hostname === "www.solocalculator.com" && url.protocol === "http:")) {
+      url.protocol = "https:";
       url.hostname = "www.solocalculator.com";
-      return Response.redirect(url.href, 301);
+      return Response.redirect(url.href, ["GET", "HEAD"].includes(request.method) ? 301 : 308);
     }
     const response = await app.fetch(request, env, ctx);
     if (url.hostname.endsWith(".workers.dev")) {
